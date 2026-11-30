@@ -141,6 +141,12 @@ resource "libvirt_domain" "extra_node" {
       }
     ]
     graphics = [{ vnc = { listen = "0.0.0.0" } }]
+
+    videos = [
+      {
+        model = local.video_model_config
+      }
+    ]
   }
 }
 

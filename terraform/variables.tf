@@ -5,6 +5,27 @@ locals {
   prefix          = local.config.provider.domain_prefix
   rancher_enabled = try(local.config.rancher.enabled, false)
 
+  # Video model for all VMs (e.g. cirrus, virtio, vga, bochs, qxl)
+  video_model = try(local.config.provider.video_model, "cirrus")
+
+  # libvirt fills in default memory sizes (KiB) for some models; set them
+  # explicitly, or the provider reports an inconsistent result after apply
+  video_model_defaults = {
+    cirrus = { vram = 16384 }
+    vga    = { vram = 16384 }
+    bochs  = { vram = 16384 }
+    qxl    = { ram = 65536, vram = 65536, vga_mem = 16384 }
+  }
+
+  video_model_config = merge(
+    {
+      type    = local.video_model
+      heads   = 1
+      primary = "yes"
+    },
+    lookup(local.video_model_defaults, local.video_model, {})
+  )
+
   # Extract admin IP (strip subnet mask)
   admin_ip = split("/", local.config.admin.interfaces[0].ip)[0]
 

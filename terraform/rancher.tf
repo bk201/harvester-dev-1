@@ -203,6 +203,12 @@ resource "libvirt_domain" "harvester-dev-rancher" {
         }
       }
     ]
+
+    videos = [
+      {
+        model = local.video_model_config
+      }
+    ]
   }
 }
 

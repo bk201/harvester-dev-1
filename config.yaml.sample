@@ -46,6 +46,8 @@ provider:
     # uri: qemu:///system
     uri: "qemu:///system?socket=/var/run/libvirt/virtqemud-sock"
   domain_prefix: hvst
+  # Video model for all VMs: cirrus (default), virtio, vga, bochs, ...
+  video_model: cirrus
 token: my-token
 ##############################################################################
 # Networks configuration

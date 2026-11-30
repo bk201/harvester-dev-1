@@ -168,5 +168,11 @@ resource "libvirt_domain" "node" {
         }
       }
     ]
+
+    videos = [
+      {
+        model = local.video_model_config
+      }
+    ]
   }
 }

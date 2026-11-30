@@ -251,6 +251,12 @@ resource "libvirt_domain" "harvester-dev-admin" {
         }
       }
     ]
+
+    videos = [
+      {
+        model = local.video_model_config
+      }
+    ]
   }
 }
 

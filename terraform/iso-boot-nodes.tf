@@ -204,5 +204,11 @@ resource "libvirt_domain" "iso_node" {
         }
       }
     ]
+
+    videos = [
+      {
+        model = local.video_model_config
+      }
+    ]
   }
 }
