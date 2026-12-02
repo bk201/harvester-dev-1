@@ -1,6 +1,8 @@
 """Attach to a libvirt VM's serial console, run steps, and render what arrives.
 
 Usage: python3 -I serial.py DOMAIN SSH_TARGET COLS ROWS STEP...
+SSH_TARGET is split like a shell would, so it can carry ssh options,
+e.g. '-F state/ssh_config iso-node1'.
 Steps:
   ssh:CMD     run CMD on SSH_TARGET (e.g. start a program on /dev/ttyS0)
   keys:BYTES  send BYTES (Python escapes, e.g. keys:\\x1b[B) to the serial port
@@ -10,7 +12,7 @@ Steps:
 The emulator (pyte) never answers terminal queries, like many serial
 terminal programs. Requires pyte on the host: pip install --user pyte.
 """
-import os, pty, select, subprocess, sys, time
+import os, pty, select, shlex, subprocess, sys, time
 
 import pyte
 
@@ -47,7 +49,7 @@ received = 0
 for step in sys.argv[5:]:
     kind, _, arg = step.partition(":")
     if kind == "ssh":
-        subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR", target, arg], check=False)
+        subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR", *shlex.split(target), arg], check=False)
     elif kind == "keys":
         os.write(fd, arg.encode().decode("unicode_escape").encode("latin-1"))
         pump(0.3)
