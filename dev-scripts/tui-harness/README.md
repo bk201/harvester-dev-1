@@ -6,9 +6,10 @@ Tools for checking a text UI (such as the Harvester installer) on the terminals 
 |---|---|
 | `pty.py` | Runs a binary under a local pty, sends keys, renders screens with `pyte`, and reports first-output time, RSS and the escape sequences used. No VM needed. |
 | `serial.py` | Attaches to a libvirt VM's serial console with `virsh console --force`, runs commands over SSH (for example to start a program on `/dev/ttyS0`), sends keys and renders screens. Reports the bytes per step and the time they take at 115200 baud. |
+| `ga_exec.py` | Runs a shell command as root in a libvirt VM through the QEMU guest agent (`guest-exec`) and prints its output, for example `python3 -I ga_exec.py hvst-iso-node1 'journalctl -b'`. Works without SSH or networking; needs the agent running in the VM. No extra Python packages. |
 | `bt-demo/` | A Bubble Tea v2 demo shaped like the installer (terminal check page, wizard pages, simulated install, dashboard). `./build.sh` builds static `amd64` and `arm64` binaries in a Go container. |
 
-Both scripts need `pyte`: `python3 -m venv venv && venv/bin/pip install pyte`, then run them with `venv/bin/python -I`.
+`pty.py` and `serial.py` need `pyte`: `python3 -m venv venv && venv/bin/pip install pyte`, then run them with `venv/bin/python -I`.
 
 Step syntax for both scripts: `keys:BYTES` (Python escapes), `wait:SEC`, `snap:NAME`, and for `serial.py` also `ssh:CMD`.
 
