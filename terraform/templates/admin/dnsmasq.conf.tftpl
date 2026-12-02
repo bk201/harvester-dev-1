@@ -33,6 +33,12 @@ dhcp-range=${networks.data.dhcp_start},${networks.data.dhcp_end},${networks.data
 dhcp-host=${node.interfaces[0].mac},${node.ip},node${idx},12h
 %{ endfor ~}
 
+# Static DHCP reservations for iso_boot nodes (mgmt and data)
+%{ for node in iso_nodes ~}
+dhcp-host=${node.mgmt_mac},${node.mgmt_ip},iso-node${node.index},12h
+dhcp-host=${node.data_mac},${node.data_ip},iso-node${node.index}-data,12h
+%{ endfor ~}
+
 # VIP
 %{ if vip_mode == "dhcp" ~}
 dhcp-host=${vip_mac},${vip},hvst-vip,12h

@@ -43,3 +43,11 @@
 The VMs boot from their attached ISO first, then fall back to the data disks. Connect to the console via VNC — port for node `N` is `5960 + N`. The admin node runs an internal DHCP server so you can use DHCP during installation.
 
 > **Note:** You may need to open the VNC ports in your firewall (e.g. `5961`, `5962`, …).
+
+## Fixed addresses and guest agent
+
+ISO node `N` gets fixed MACs and reserved DHCP addresses `<network>.<ip_offset + N>` on the mgmt and data networks (`iso_boot.ip_offset`, default `40`: `10.0.10.41` and `10.0.11.41` for node 1), so the addresses survive `task clean`. The reservations are part of the admin node's dnsmasq config, so they apply after the admin node is rebuilt.
+
+Each ISO node also has a QEMU guest agent channel. If the live system runs the agent, `virsh -c qemu:///system domifaddr hvst-iso-node1 --source agent` shows its addresses.
+
+`state/ssh_config` has an `iso-nodeN` entry for the data address, with `state/keys/id_rsa`. It works with an ISO whose live system adds `state/keys/id_rsa.pub` to the `rancher` user and runs DHCP on the data NIC: `ssh -F state/ssh_config iso-node1`.

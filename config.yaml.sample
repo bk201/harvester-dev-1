@@ -301,6 +301,9 @@ iso_boot:
   count: 0
   cpu: 16
   vnc_port_start: 5961
+  # Node N gets fixed MACs and the reserved addresses
+  # <mgmt network>.<ip_offset + N> and <data network>.<ip_offset + N>
+  ip_offset: 40
   memory: 16
   # Disks, you can change sizes here
   disks:

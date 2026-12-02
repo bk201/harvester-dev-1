@@ -164,6 +164,9 @@ resource "libvirt_domain" "iso_node" {
             network = libvirt_network.hvst_mgmt.name
           }
         }
+        mac = {
+          address = each.value.mgmt_mac
+        }
       },
       {
         model = {
@@ -172,6 +175,22 @@ resource "libvirt_domain" "iso_node" {
         source = {
           network = {
             network = libvirt_network.hvst_data.name
+          }
+        }
+        mac = {
+          address = each.value.data_mac
+        }
+      }
+    ]
+
+    channels = [
+      {
+        source = {
+          unix = {}
+        }
+        target = {
+          virt_io = {
+            name = "org.qemu.guest_agent.0"
           }
         }
       }

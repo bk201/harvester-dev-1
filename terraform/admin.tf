@@ -69,6 +69,7 @@ resource "libvirt_cloudinit_disk" "admin_cloudinit" {
     vm_password = var.admin_vm_password
     dnsmasq_config = templatefile("${path.module}/templates/admin/dnsmasq.conf.tftpl", {
       nodes            = local.nodes
+      iso_nodes        = local.iso_nodes
       admin_ip         = local.admin_ip
       admin_interfaces = local.admin_interfaces
       vip               = local.config.vip

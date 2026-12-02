@@ -31,6 +31,15 @@ Host node${idx + 1}
     IdentityFile ${ssh_key_path}
 
 %{ endfor ~}
+# ISO boot nodes, on the data network (needs an ISO built with
+# DEV_ISO_AUTHORIZED_KEYS set to this key)
+%{ for node in iso_nodes ~}
+Host iso-node${node.index}
+    HostName ${node.data_ip}
+    User rancher
+    IdentityFile ${ssh_key_path}
+
+%{ endfor ~}
 # Extra nodes
 %{ for name, node in extra_nodes ~}
 %{ if lookup(extra_node_ips, name, null) != null ~}

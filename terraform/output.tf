@@ -24,6 +24,7 @@ resource "local_file" "ssh_config" {
     rancher_ip     = split("/", local.config.rancher.interfaces[0].ip)[0]
     rancher_user   = local.config.rancher.user
     nodes          = local.config.nodes
+    iso_nodes      = local.iso_nodes
     ssh_key_path   = "${abspath(path.module)}/../${local.config.admin.private_key_path}"
     extra_nodes     = local.extra_nodes
     extra_node_ips  = { for k, v in data.libvirt_domain_interface_addresses.extra_node : k => try(v.interfaces[0].addrs[0].addr, null) }

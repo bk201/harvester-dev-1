@@ -91,10 +91,26 @@ locals {
   iso_boot_use_pool = try(local.config.iso_boot.use_pool, false) == true && try(local.config.iso_boot.count, 0) > 0
   iso_boot_file     = try(local.config.iso_boot.file, "")
 
+  # Prefix length of each network, from its netmask
+  network_prefix_len = {
+    for name, net in local.config.networks :
+    name => length(regexall("1", join("", [for octet in split(".", net.netmask) : format("%08b", tonumber(octet))])))
+  }
+
+  # iso_boot node N gets fixed MACs and the reserved addresses
+  # <network>.<ip_offset + N> on mgmt and data, so its addresses
+  # do not change when the infra is rebuilt
+  iso_boot_ip_offset = try(local.config.iso_boot.ip_offset, 40)
+
   # Transform iso_boot config into a map with index as key for for_each
   iso_nodes = {
     for idx in range(try(local.config.iso_boot.count, 0)) : idx => {
+      index      = idx + 1
       name       = "${local.prefix}-iso-node${idx + 1}"
+      mgmt_mac   = format("52:54:00:a0:00:%02x", idx + 1)
+      data_mac   = format("52:54:00:a0:01:%02x", idx + 1)
+      mgmt_ip    = cidrhost("${local.config.networks.mgmt.bridge_ip}/${local.network_prefix_len.mgmt}", local.iso_boot_ip_offset + idx + 1)
+      data_ip    = cidrhost("${local.config.networks.data.bridge_ip}/${local.network_prefix_len.data}", local.iso_boot_ip_offset + idx + 1)
       cpu        = try(local.config.iso_boot.cpu, 2)
       memory     = try(local.config.iso_boot.memory, 4)
       iso_file   = try(local.config.iso_boot.file, "")
