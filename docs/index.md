@@ -18,6 +18,7 @@ Check the main [README.md](../README.md) for how to bring a Harvester clusters l
 
 - [op:iso-boot-nodes-start](./nodes/iso-nodes.md) - Create VMs that boot from Harvesetr ISO directly. Useful if you want to test the manually ISO interative installation.
 - [op:nodes-golden-*](./nodes/golden.md) - Save VMs as golden images and restore them when needed.
+- [golden-release-up](./nodes/golden.md#prepare-and-restore-a-release-golden-image) - Create a golden image of a Harvester release if it is missing, then restore the cluster from it.
 
 ## Harvester Tasks - Manage Harvester clusters
 

@@ -207,3 +207,7 @@ tasks:
     desc: Get or set the number of nodes in config.yaml. Use `-- N` to set the count, e.g. `task node-count -- 3`
     cmds:
       - ./op/nodes/node-count.sh {{.CLI_ARGS}}
+  golden-release-up:
+    desc: "Create a golden image of a Harvester release if it is missing, then restore the cluster from it. Use `-- [--release-server URL] [--release-prefix NAME] [--proxy|--proxy-insecure] [--node-count N] [--name NAME] [--result-file PATH] VERSION`, e.g. `task golden-release-up -- --proxy --node-count 1 v1.9.1`"
+    cmds:
+      - ./scripts/golden-release-prepare.sh {{.CLI_ARGS}}

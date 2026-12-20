@@ -49,6 +49,56 @@ Before touching any disk, the restore checks `config.yaml` against the golden me
 - `node_count` doesn't need to match. If it differs, it is set in `config.yaml` to the value from the golden image.
 - For each node in the golden image, `ip`, `disks`, `interfaces`, and `mgmt_interface` must match the same entry in `.nodes` of `config.yaml`. If any of them differ, the restore stops and shows the differences.
 
+## Prepare and restore a release golden image
+
+`task golden-release-up` makes sure a golden image of a Harvester release (from a release server such as https://releases.rancher.com/harvester) exists, and then restores the cluster from it. CI workflows can call this one task instead of running the steps below themselves.
+
+```bash
+task golden-release-up -- [--release-server URL] [--release-prefix NAME] \
+  [--proxy|--proxy-insecure] [--node-count N] [--name NAME] \
+  [--result-file PATH] VERSION
+
+# for example: a 1-node golden image of v1.9.1, fetched through the artifact server proxy
+task golden-release-up -- --proxy --node-count 1 v1.9.1
+```
+
+- `VERSION` is a release version such as `v1.9.1` or `v1.9.1-rc1`.
+- `--release-server`, `--release-prefix`, `--proxy` and `--proxy-insecure` are passed to [`task select-install-remote-iso`](../artifact-server.md). The release server and prefix default to `.harvester_release_url` and `.harvester_release_prefix` in `config.yaml`.
+- `--node-count` is the node count of a new golden image. It defaults to `.node_count` in `config.yaml`.
+- `--name` is the golden image name. It defaults to `[PREFIX-]VERSION-Nn`, without the prefix when it is `harvester`: for example `v1.9.1-3n` or `suse-virtualization-v1.9.1-1n`.
+
+The script is [`golden-release-prepare.sh`](../../scripts/golden-release-prepare.sh). If the golden image doesn't exist, it creates the image:
+
+1. `task select-install-remote-iso` with the release options.
+1. `task clean -- --force`, `task node-count -- N`, and `task up`.
+1. `task op:harvester-configure-registries`, if `.harvester.registry_mirrors` is set.
+1. `task op:nodes-golden-create -- NAME`.
+
+Then it always restores the cluster from the golden image, also right after it creates one:
+
+1. `task select-install-remote-iso` with the same options.
+1. `task node-count` with `node_count` from the golden `meta.yaml`.
+1. `task clean -- --force` and `task admin-up`. This rebuilds the infra without installing Harvester. It also recreates the Rancher VM when `rancher.enabled` is true.
+1. `task op:nodes-destroy` and `task op:nodes-golden-restore-and-boot -- NAME`.
+
+A release ISO doesn't change, so an existing golden image is reused as is. `--node-count` only applies when the image is created; a restore uses the node count in `meta.yaml`. The script doesn't rebuild the image when the registry mirrors in `config.yaml` differ from the ones in `meta.yaml`; it prints a warning. To rebuild an image, remove it with `task op:nodes-golden-clean -- --force NAME` first.
+
+If the golden directory exists but has no `meta.yaml`, for example after an interrupted create, the script stops and asks you to remove it with `task op:nodes-golden-clean -- --force NAME`.
+
+With `--result-file PATH`, the script writes these lines to `PATH` when it finishes, e.g. to append to `$GITHUB_OUTPUT`:
+
+```
+name=v1.9.1-1n
+version=v1.9.1
+node_count=1
+created=true
+```
+
+`created` is `true` if the script created the golden image in this run.
+
+> [!WARNING]
+> Like `task clean`, the task destroys the current cluster and infra without asking.
+
 ## List and inspect golden images
 
 ```bash
